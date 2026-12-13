@@ -1,0 +1,18 @@
+{
+  "name": "kerfuffle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kerfuffle - a multiplayer party game you play on your phones",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/e2e.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.49.0",
+    "qrcode-generator": "^1.4.4"
+  }
+}
