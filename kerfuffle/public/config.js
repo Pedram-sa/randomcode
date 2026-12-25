@@ -1,10 +1,10 @@
 // Where the realtime connection goes.
 //
-// Leave supabaseUrl empty to use the built-in Node server (npm start), which
-// is perfect for playing on your home Wi-Fi.
+// Leave this empty to use Kerfuffle's own relay. That covers both the public
+// website and playing on your home Wi-Fi (npm start).
 //
-// For the public website, put a Supabase project's URL and its *publishable*
-// (anon) key here. Only the Realtime feature is used — no database tables.
+// Optional: a Supabase project's URL and its *publishable* (anon) key switch
+// to Supabase Realtime instead. No database tables are used.
 window.KERFUFFLE_CONFIG = {
   supabaseUrl: '',
   supabaseKey: '',

@@ -555,7 +555,7 @@ function nap() {
     if (S.net) S.net.wake();
   };
   const m = h('div', { class: 'modal' },
-    h('div', { class: 'card qrcard' },
+    h('div', { class: 'card qrcard napcard' },
       h('h2', null, '😴 Taking a nap'),
       h('p', { class: 'muted' }, 'Nobody has played for a while, so the room went to sleep.'),
       h('button', { class: 'btn', onclick: wake }, 'Wake up!')));
@@ -716,7 +716,7 @@ function renderChrome() {
   const inRoom = S.status === 'room' && S.state && S.state.players[myId];
   bar.hidden = !inRoom;
   $('#reactbtn').hidden = !inRoom;
-  $('#netbanner').hidden = !(S.status === 'room' && S.net && !S.connected && S.state);
+  $('#netbanner').hidden = !(S.status === 'room' && S.net && !S.connected && S.state && !S.napping);
   if (!inRoom) {
     $('#timer').hidden = true;
     return;
