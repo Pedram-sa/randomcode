@@ -22,7 +22,7 @@ Extras: emoji reactions that float across everyone's screen 😂🔥, sound effe
 
 ## Built to keep working
 
-- **Anyone can drop out.** One phone runs the game (the 👑 host). If that phone locks, loses signal or closes, another player's phone takes over without a pause in the game.
+- **Anyone can drop out.** One phone runs the game (the 👑 host). If that phone locks, loses signal or closes, another player's phone takes over within a few seconds.
 - **Reloading is safe.** A phone that reloads or reconnects jumps straight back in with its score.
 - **Late joiners** can join mid-game and play from the next question.
 - **Fair timing.** Reaction and answer times are measured on each phone, so a slow connection doesn't cost you points.

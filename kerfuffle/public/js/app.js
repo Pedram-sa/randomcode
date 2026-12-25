@@ -165,7 +165,7 @@ function onPresence(members) {
     if (!S.online.has(st.hostId) && !S.electT) {
       S.electT = setTimeout(() => {
         S.electT = null;
-        if (S.state && !S.online.has(S.state.hostId)) electHost();
+        if (S.state && S.connected && !S.online.has(S.state.hostId)) electHost();
       }, 2500);
     }
     if (isHost()) syncPlayers();
@@ -176,6 +176,7 @@ function onPresence(members) {
 function onStatus(online) {
   S.connected = online;
   if (online) {
+    S.lastStateAt = Date.now();
     if (isHost()) broadcastState();
     else requestState();
     bus.emit('reconnected', myId, {});
@@ -199,7 +200,11 @@ function onState(s) {
   if (!s || typeof s !== 'object' || !s.players) return;
   const cur = S.state;
   if (cur) {
-    if (s.epoch < cur.epoch) return;
+    if (s.epoch < cur.epoch) {
+      // A former host just woke up: tell it who is in charge now.
+      if (isHost() && Date.now() - S.sentAt > 200) broadcastState();
+      return;
+    }
     if (s.epoch === cur.epoch) {
       if (isHost() && s.hostId !== myId) {
         // Two hosts at once (rare): the player who joined first keeps it.
@@ -234,7 +239,12 @@ function electHost() {
     .filter((id) => S.online.has(id))
     .sort((a, b) => st.players[a].order - st.players[b].order);
   const next = cands[0] || myId;
-  if (next === myId && st.hostId !== myId) {
+  if (next === myId) takeOver();
+}
+
+function takeOver() {
+  const st = S.state;
+  if (st.hostId !== myId) {
     st.hostId = myId;
     st.epoch++;
     st.v = 0;
@@ -474,10 +484,14 @@ function hostLoop() {
 }
 setInterval(hostLoop, 100);
 
-// Clients: keep in sync, join watchdog.
+// Clients: keep in sync, join watchdog, silent-host watchdog.
+let lastTick = Date.now();
 setInterval(() => {
-  if (S.status !== 'room' || !S.net) return;
   const now = Date.now();
+  // If this phone itself was asleep, silence says nothing about the host.
+  if (now - lastTick > 2000) S.lastStateAt = now;
+  lastTick = now;
+  if (S.status !== 'room' || !S.net) return;
   if (!S.state) {
     if (S.connected && now - S.needAt > 1500) requestState();
     const others = S.members.filter((m) => m.id !== myId).length;
@@ -508,7 +522,17 @@ setInterval(() => {
     }
     return;
   }
-  if (!isHost() && S.connected && now - S.lastStateAt > 5000 && now - S.needAt > 2500) requestState();
+  if (isHost() || !S.connected) return;
+  const quiet = now - S.lastStateAt;
+  if (quiet > 4000 && now - S.needAt > 1500) requestState();
+  if (quiet > 7000) {
+    // The host is connected but frozen (locked phone). Next in line takes over;
+    // if that phone is frozen too, the one after it steps in a bit later.
+    const st = S.state;
+    const line = onlineIds().filter((id) => id !== st.hostId).sort((a, b) => st.players[a].order - st.players[b].order);
+    const i = line.indexOf(myId);
+    if (i >= 0 && quiet > 7000 + i * 4000) takeOver();
+  }
 }, 500);
 
 // ---------------------------------------------------------------------------

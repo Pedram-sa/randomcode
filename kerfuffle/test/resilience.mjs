@@ -78,6 +78,16 @@ await B.page.evaluate(() => window.__kf.host.again());
 await C.page.waitForFunction(() => window.__kf.state.phase === 'intro', null, { timeout: 10000 });
 console.log('play again works');
 
+// 5) The host's phone freezes but stays connected (locked screen).
+await C.page.waitForFunction(() => window.__kf.state.phase === 'play', null, { timeout: 20000 });
+B.page.evaluate(() => { const t = Date.now() + 16000; while (Date.now() < t); }).catch(() => {});
+await C.page.waitForFunction(() => window.__kf.state.hostId === sessionStorage.getItem('kf_id'), null, { timeout: 15000 });
+console.log('frozen host replaced by:', (await view(D)).host);
+await sleep(14000);
+const after = await Promise.all([B, C, D].map(view));
+console.log('hosts after it woke:', after.map((v) => v.host).join(', '));
+if (!after.every((v) => v.host === 'Mina')) errors.push('Woken host did not step back: ' + JSON.stringify(after));
+
 await browser.close();
 if (errors.length) {
   console.log('\nERRORS:\n' + [...new Set(errors)].join('\n'));
