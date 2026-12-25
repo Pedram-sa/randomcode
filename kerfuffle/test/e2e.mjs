@@ -9,7 +9,7 @@ const BASE = process.argv[2] || 'http://localhost:3000/';
 const SHOTS = process.env.SHOTS || '';
 const N = Number(process.env.PLAYERS || 3);
 const GAMES = (process.env.GAMES || 'trivia,zap,sketchy,ballpark,likely,spot,echo').split(',');
-const names = ['Pedram', 'Sara', 'Mina', 'Leila', 'Dara'];
+const names = ['Dana', 'Sara', 'Mina', 'Leila', 'Dara'];
 
 const errors = [];
 const browser = await chromium.launch();
@@ -86,6 +86,10 @@ for (const id of GAMES) {
   await host.evaluate(() => window.__kf.host.lobby());
   await new Promise((r) => setTimeout(r, 500));
 }
+
+// How the connections behaved: moves are seamless, drops are what a player would notice.
+const links = await Promise.all(phones.map((p) => p.evaluate(() => window.__kf.S.net.info && window.__kf.S.net.info())));
+console.log('connections:', JSON.stringify(links));
 
 await browser.close();
 if (errors.length) {

@@ -137,6 +137,7 @@ function addPlayer(id, meta) {
 
 function onMessage(from, d) {
   if (!d || typeof d !== 'object') return;
+  if (d.t !== 'state' && d.t !== 'need') active(); // somebody is playing
   switch (d.t) {
     case 'state':
       onState(d.s);
@@ -535,6 +536,33 @@ setInterval(() => {
   }
 }, 500);
 
+// A game left open and forgotten lets go of its connection after a while, so
+// it doesn't use up the relay's free allowance all night. One tap resumes it.
+const NAP_AFTER = 20 * 60 * 1000;
+let lastActive = Date.now();
+const active = () => (lastActive = Date.now());
+addEventListener('pointerdown', active, true);
+addEventListener('keydown', active, true);
+function nap() {
+  if (S.status !== 'room' || !S.net || !S.net.sleep || S.napping) return;
+  S.napping = true;
+  S.net.sleep();
+  const wake = () => {
+    m.remove();
+    S.napping = false;
+    active();
+    S.lastStateAt = Date.now();
+    if (S.net) S.net.wake();
+  };
+  const m = h('div', { class: 'modal' },
+    h('div', { class: 'card qrcard' },
+      h('h2', null, '😴 Taking a nap'),
+      h('p', { class: 'muted' }, 'Nobody has played for a while, so the room went to sleep.'),
+      h('button', { class: 'btn', onclick: wake }, 'Wake up!')));
+  document.body.append(m);
+}
+setInterval(() => { if (Date.now() - lastActive > NAP_AFTER) nap(); }, 15000);
+
 // ---------------------------------------------------------------------------
 // Rendering
 // ---------------------------------------------------------------------------
@@ -827,7 +855,7 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   keepAwake();
-  if (S.net) {
+  if (S.net && !S.napping) {
     S.net.wake();
     if (!isHost()) requestState();
     else broadcastState();
@@ -1172,4 +1200,4 @@ setupChrome();
 window.addEventListener('resize', () => bus.emit('resize', myId, {}));
 
 // Exposed for automated tests.
-window.__kf = { S, host, isHost, get state() { return S.state; } };
+window.__kf = { S, host, isHost, nap, get state() { return S.state; } };

@@ -27,7 +27,7 @@ const view = (p) => p.page.evaluate(() => {
   return s && { phase: s.phase, host: s.players[s.hostId] && s.players[s.hostId].name, epoch: s.epoch, round: s.roundIdx, game: s.game && s.game.id, scores: Object.fromEntries(Object.entries(s.players).map(([, v]) => [v.name, v.score])) };
 });
 
-const A = await phone('Pedram');
+const A = await phone('Dana');
 const B = await phone('Sara');
 const C = await phone('Mina');
 await join(A);
